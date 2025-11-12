@@ -1,52 +1,32 @@
 import 'package:flutter/material.dart';
+import 'produit.dart';
 
 class ProduitBox extends StatelessWidget {
-  final String nomProduit;
-  final bool selProduit;
-  final ValueChanged<bool?> onChanged;
-  final VoidCallback delProduit;
+  final Produit produit;
 
-  const ProduitBox({
-    super.key,
-    required this.nomProduit,
-    required this.selProduit,
-    required this.onChanged,
-    required this.delProduit,
-  });
+  const ProduitBox({super.key, required this.produit});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 12.0),
-      child: Container(
-        height: 60,
-        decoration: BoxDecoration(
-          color: selProduit ? Colors.blue[50] : Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.grey.shade300),
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      child: ListTile(
+        leading: Image.asset(
+          produit.photo.isNotEmpty ? produit.photo : 'assets/default_image.jpeg',
+          width: 50,
+          height: 50,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Image.asset(
+              'assets/default_image.jpeg',
+              width: 50,
+              height: 50,
+              fit: BoxFit.cover,
+            );
+          },
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Checkbox(
-                  value: selProduit,
-                  onChanged: onChanged,
-                ),
-                Text(nomProduit,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w500,
-                    )),
-              ],
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
-              onPressed: delProduit,
-            ),
-          ],
-        ),
+        title: Text(produit.libelle),
+        subtitle: Text('${produit.prix} MAD'),
       ),
     );
   }
