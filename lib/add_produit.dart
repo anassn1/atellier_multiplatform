@@ -1,34 +1,50 @@
 import 'package:flutter/material.dart';
+import 'produit.dart';
 
-class AddProduit extends StatelessWidget {
-  final Function(String) onAdd;
+class AddProduit extends StatefulWidget {
+  final Function(Produit) onAdd;
 
-  AddProduit({super.key, required this.onAdd});
+  const AddProduit({super.key, required this.onAdd});
 
-  final TextEditingController _controller = TextEditingController();
+  @override
+  State<AddProduit> createState() => _AddProduitState();
+}
+
+class _AddProduitState extends State<AddProduit> {
+  final _libelleController = TextEditingController();
+  final _descrController = TextEditingController();
+  final _prixController = TextEditingController();
+  final _photoController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Ajouter un produit'),
-      content: TextField(
-        controller: _controller,
-        decoration: const InputDecoration(hintText: 'Nom du produit'),
+      content: SingleChildScrollView(
+        child: Column(
+          children: [
+            TextField(controller: _libelleController, decoration: const InputDecoration(labelText: 'Libellé')),
+            TextField(controller: _descrController, decoration: const InputDecoration(labelText: 'Description')),
+            TextField(controller: _prixController, decoration: const InputDecoration(labelText: 'Prix'), keyboardType: TextInputType.number),
+            TextField(controller: _photoController, decoration: const InputDecoration(labelText: 'Chemin de photo')),
+          ],
+        ),
       ),
       actions: [
         TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
+          onPressed: () => Navigator.pop(context),
           child: const Text('Annuler'),
         ),
         ElevatedButton(
           onPressed: () {
-            final nomProduit = _controller.text.trim();
-            if (nomProduit.isNotEmpty) {
-              onAdd(nomProduit);
-              Navigator.pop(context);
-            }
+            final prod = Produit(
+              libelle: _libelleController.text.trim(),
+              description: _descrController.text.trim(),
+              prix: double.tryParse(_prixController.text.trim()) ?? 0.0,
+              photo: _photoController.text.trim(), // Par défaut assets/no_image.png si vide
+            );
+            widget.onAdd(prod);
+            Navigator.pop(context);
           },
           child: const Text('Ajouter'),
         ),

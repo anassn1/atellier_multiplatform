@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
+import 'produit.dart';
 import 'produit_box.dart';
 import 'add_produit.dart';
-
-class Produit {
-  String nom;
-  bool isSelected;
-
-  Produit({required this.nom, this.isSelected = false});
-}
+import 'produit_details.dart';
 
 class ProduitsList extends StatefulWidget {
   const ProduitsList({super.key});
@@ -17,33 +12,25 @@ class ProduitsList extends StatefulWidget {
 }
 
 class _ProduitsListState extends State<ProduitsList> {
-  List<Produit> produits = [
-    Produit(nom: 'Produit A'),
-    Produit(nom: 'Produit B'),
-    Produit(nom: 'Produit C'),
-  ];
+ List<Produit> produits = [
+  Produit(
+    libelle: 'Produit A',
+    description: 'Description A',
+    prix: 10.0,
+    photo: 'assets/prod_a.jpeg',
+  ),
+  Produit(
+    libelle: 'Produit B',
+    description: 'Description B',
+    prix: 23.5,
+    photo: 'assets/prod_b.jpeg',
+  ),
+];
 
-  void addProduit(String nomProduit) {
-    setState(() {
-      produits.add(Produit(nom: nomProduit));
-    });
-  }
 
-  void delProduit(int index) {
+  void addProduit(Produit produit) {
     setState(() {
-      produits.removeAt(index);
-    });
-  }
-
-  void toggleSelected(int index, bool? value) {
-    setState(() {
-      produits[index].isSelected = value ?? false;
-    });
-  }
-
-  void removeSelected() {
-    setState(() {
-      produits.removeWhere((prod) => prod.isSelected);
+      produits.add(produit);
     });
   }
 
@@ -61,11 +48,6 @@ class _ProduitsListState extends State<ProduitsList> {
         title: const Text('Liste des produits'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: removeSelected,
-            tooltip: 'Supprimer sélection',
-          ),
-          IconButton(
             icon: const Icon(Icons.add),
             onPressed: showAddProduitDialog,
             tooltip: 'Ajouter produit',
@@ -76,12 +58,16 @@ class _ProduitsListState extends State<ProduitsList> {
         itemCount: produits.length,
         itemBuilder: (context, index) {
           final produit = produits[index];
-          return ProduitBox(
-            key: ValueKey(produit.nom),
-            nomProduit: produit.nom,
-            selProduit: produit.isSelected,
-            onChanged: (value) => toggleSelected(index, value),
-            delProduit: () => delProduit(index),
+          return GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ProduitDetails(produit: produit),
+                ),
+              );
+            },
+            child: ProduitBox(produit: produit),
           );
         },
       ),
